@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RentEase – Furniture & Appliance Rental Platform</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              900: '#134e4a',
+            },
+            accent: {
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React & Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Initial Mock Data
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'p1',
+        name: 'Comfort Plush Queen Bed & Mattress',
+        category: 'furniture',
+        subcategory: 'Bed',
+        pricePerMonth: 29,
+        deposit: 80,
+        rating: 4.8,
+        reviewsCount: 42,
+        stock: 8,
+        image: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80',
+        features: ['Solid Teak Wood frame', '8-inch Orthopedic Mattress', 'Free Assembly on delivery', 'Stain-resistant Fabric'],
+        condition: 'Mint / Like New',
+        deliveryDays: '1-2 Days'
+      },
+      {
+        id: 'p2',
+        name: 'Smart Inverter Double Door Refrigerator 260L',
+        category: 'appliances',
+        subcategory: 'Fridge',
+        pricePerMonth: 24,
+        deposit: 70,
+        rating: 4.9,
+        reviewsCount: 88,
+        stock: 5,
+        image: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=800&q=80',
+        features: ['Frost Free Technology', '3 Star Energy Saver', 'Stabilizer Free Operation', 'Digital Temperature Control'],
+        condition: 'Refurbished Grade A+',
+        deliveryDays: 'Next Day'
+      },
+      {
+        id: 'p3',
+        name: 'Ergonomic Mesh Task Chair & Study Desk Combo',
+        category: 'furniture',
+        subcategory: 'Study Desks',
+        pricePerMonth: 19,
+        deposit: 50,
+        rating: 4.7,
+        reviewsCount: 115,
+        stock: 12,
+        image: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80',
+        features: ['Lumbar support adjustment', 'Cable management grommets', 'Scratch-resistant laminate', 'Hydraulic height control'],
+        condition: 'Brand New',
+        deliveryDays: '1-2 Days'
+      },
+      {
+        id: 'p4',
+        name: 'Front Load Fully Automatic Washing Machine 7kg',
+        category: 'appliances',
+        subcategory: 'Washing Machine',
+        pricePerMonth: 22,
+        deposit: 65,
+        rating: 4.6,
+        reviewsCount: 64,
+        stock: 3,
+        image: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=800&q=80',
+        features: ['Inverter Direct Drive', 'Steam Hygiene Clean', '1400 RPM spin speed', 'Low noise operation'],
+        condition: 'Mint / Like New',
+        deliveryDays: '2 Days'
+      },
+      {
+        id: 'p5',
+        name: '55" Ultra HD 4K Smart Android TV',
+        category: 'appliances',
+        subcategory: 'Smart TV',
+        pricePerMonth: 32,
+        deposit: 90,
+        rating: 4.9,
+        reviewsCount: 97,
+        stock: 6,
+        image: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=800&q=80',
+        features: ['Dolby Vision & Atmos', 'Pre-installed Netflix/Prime', 'Voice Remote control', '3 x HDMI 2.1 Ports'],
+        condition: 'Brand New',
+        deliveryDays: 'Same Day'
+      },
+      {
+        id: 'p6',
+        name: 'L-Shaped 4-Seater Premium Fabric Sofa',
+        category: 'furniture',
+        subcategory: 'Sofas',
+        pricePerMonth: 35,
+        deposit: 100,
+        rating: 4.8,
+        reviewsCount: 39,
+        stock: 4,
+        image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
+        features: ['High density foam cushions', 'Includes 3 accent pillows', 'Removable washable covers', 'Sturdy solid wood legs'],
+        condition: 'Mint / Like New',
+        deliveryDays: '2-3 Days'
+      },
+      {
+        id: 'p7',
+        name: 'Convection Microwave Oven 28L',
+        category: 'appliances',
+        subcategory: 'Microwave',
+        pricePerMonth: 12,
+        deposit: 30,
+        rating: 4.5,
+        reviewsCount: 51,
+        stock: 10,
+        image: 'https://images.unsplash.com/photo-1585659722983-3a675dabf23d?auto=format&fit=crop&w=800&q=80',
+        features: ['Bake, Grill & Reheat', 'Auto Cook Menus', 'Child Safety Lock', 'Touch Key Pad'],
+        condition: 'Refurbished Grade A+',
+        deliveryDays: 'Next Day'
+      },
+      {
+        id: 'p8',
+        name: 'Minimalist 4-Seater Wooden Dining Set',
+        category: 'furniture',
+        subcategory: 'Dining Set',
+        pricePerMonth: 27,
+        deposit: 75,
+        rating: 4.7,
+        reviewsCount: 28,
+        stock: 7,
+        image: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=800&q=80',
+        features: ['Compact Space-saving design', 'Solid Sheesham wood', 'Cushioned seating', 'Waterproof finish'],
+        condition: 'Mint / Like New',
+        deliveryDays: '1-3 Days'
+      }
+    ];
+
+    const INITIAL_RENTALS = [
+      {
+        id: 'RENT-8841',
+        productId: 'p2',
+        productName: 'Smart Inverter Double Door Refrigerator 260L',
+        image: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=800&q=80',
+        monthlyPrice: 24,
+        tenureMonths: 6,
+        startDate: '2026-01-15',
+        nextBillingDate: '2026-04-15',
+        status: 'Active',
+        location: 'Downtown Tech Park, Suite 4B'
+      },
+      {
+        id: 'RENT-9102',
+        productId: 'p3',
+        productName: 'Ergonomic Mesh Task Chair & Study Desk Combo',
+        image: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80',
+        monthlyPrice: 19,
+        tenureMonths: 12,
+        startDate: '2025-10-01',
+        nextBillingDate: '2026-04-01',
+        status: 'Active',
+        location: 'Downtown Tech Park, Suite 4B'
+      }
+    ];
+
+    const INITIAL_TICKETS = [
+      {
+        id: 'TCK-102',
+        rentalId: 'RENT-8841',
+        productName: 'Smart Inverter Double Door Refrigerator 260L',
+        issueType: 'Repair / Malfunction',
+        description: 'Cooling reduced slightly on top shelf since yesterday.',
+        status: 'In Progress',
+        submittedDate: '2026-03-28',
+        assignedTechnician: 'Alex Rivera'
+      },
+      {
+        id: 'TCK-089',
+        rentalId: 'RENT-9102',
+        productName: 'Ergonomic Mesh Task Chair & Study Desk Combo',
+        issueType: 'Inspection / Relocation',
+        description: 'Need armrest tightening and height lock check.',
+        status: 'Resolved',
+        submittedDate: '2026-02-10',
+        assignedTechnician: 'David Miller'
+      }
+    ];
+
+    const SERVICE_AREAS = [
+      { name: 'Downtown & Central Hub', pincode: '10001', status: 'Active', avgDeliveryHours: 24 },
+      { name: 'University & Student District', pincode: '10012', status: 'Active', avgDeliveryHours: 12 },
+      { name: 'Tech Park & Innovation Zone', pincode: '10024', status: 'Active', avgDeliveryHours: 24 },
+      { name: 'Suburban North Residential', pincode: '10035', status: 'Limited', avgDeliveryHours: 48 },
+    ];
+
+    function App() {
+      // Navigation & Role State
+      const [role, setRole] = useState('user'); // 'user' or 'admin'
+      const [activeUserTab, setActiveUserTab] = useState('explore'); // 'explore', 'rentals', 'support', 'history'
+      const [activeAdminTab, setActiveAdminTab] = useState('overview'); // 'overview', 'inventory', 'orders', 'supportDesk', 'areas'
+      
+      // Global Data States
+      const [products, setProducts] = useState(INITIAL_PRODUCTS);
+      const [rentals, setRentals] = useState(INITIAL_RENTALS);
+      const [tickets, setTickets] = useState(INITIAL_TICKETS);
+      const [cart, setCart] = useState([]);
+      const [selectedLocation, setSelectedLocation] = useState('Downtown Tech Park');
+      
+      // User Filter States
+      const [searchQuery, setSearchQuery] = useState('');
+      const [selectedCategory, setSelectedCategory] = useState('all');
+      const [maxPrice, setMaxPrice] = useState(50);
+      const [selectedTenureFilter, setSelectedTenureFilter] = useState('all');
+
+      // Modals State
+      const [viewingProduct, setViewingProduct] = useState(null);
+      const [isCartOpen, setIsCartOpen] = useState(null);
+      const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+      const [newSupportModalOpen, setNewSupportModalOpen] = useState(false);
+      const [selectedRentalForSupport, setSelectedRentalForSupport] = useState('');
+      const [newProductModalOpen, setNewProductModalOpen] = useState(false);
+
+      // Notification Toast
+      const [toastMessage, setToastMessage] = useState(null);
+
+      const showToast = (msg) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(null), 3500);
+      };
+
+      // Cart Actions
+      const addToCart = (product, tenure = 6) => {
+        const existing = cart.find(item => item.product.id === product.id);
+        if (existing) {
+          setCart(cart.map(item => item.product.id === product.id ? { ...item, tenure } : item));
+        } else {
+          setCart([...cart, { product, tenure }]);
+        }
+        showToast(`Added ${product.name} to cart!`);
+      };
+
+      const removeFromCart = (productId) => {
+        setCart(cart.filter(item => item.product.id !== productId));
+      };
+
+      const updateCartTenure = (productId, tenure) => {
+        setCart(cart.map(item => item.product.id === productId ? { ...item, tenure: parseInt(tenure) } : item));
+      };
+
+      // Calculate Tenure Discount
+      const getTenureDiscount = (tenure) => {
+        if (tenure >= 12) return 0.20; // 20% off monthly
+        if (tenure >= 6) return 0.10;  // 10% off monthly
+        return 0; // 3 months base rate
+      };
+
+      const calculateMonthlyTotal = () => {
+        return cart.reduce((sum, item) => {
+          const discount = getTenureDiscount(item.tenure);
+          const discountedPrice = item.product.pricePerMonth * (1 - discount);
+          return sum + discountedPrice;
+        }, 0);
+      };
+
+      const calculateTotalDeposit = () => {
+        return cart.reduce((sum, item) => sum + item.product.deposit, 0);
+      };
+
+      // Place Order / Checkout
+      const handleCheckoutSubmit = (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const deliveryDate = formData.get('deliveryDate');
+        const address = formData.get('address');
+
+        const newRentals = cart.map((item, idx) => ({
+          id: `RENT-${Math.floor(1000 + Math.random() * 9000)}`,
+          productId: item.product.id,
+          productName: item.product.name,
+          image: item.product.image,
+          monthlyPrice: Math.round(item.product.pricePerMonth * (1 - getTenureDiscount(item.tenure))),
+          tenureMonths: item.tenure,
+          startDate: deliveryDate,
+          nextBillingDate: new Date(new Date(deliveryDate).setDate(new Date(deliveryDate).getDate() + 30)).toISOString().split('T')[0],
+          status: 'Scheduled',
+          location: address || selectedLocation
+        }));
+
+        setRentals([...newRentals, ...rentals]);
+        setCart([]);
+        setIsCheckoutOpen(false);
+        setActiveUserTab('rentals');
+        showToast('🎉 Order placed successfully! Your items are scheduled for delivery.');
+      };
+
+      // Filtered Products
+      const filteredProducts = useMemo(() => {
+        return products.filter(p => {
+          const matchesCategory = selectedCategory === 'all' || p.category === selectedCategory;
+          const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.subcategory.toLowerCase().includes(searchQuery.toLowerCase());
+          const matchesPrice = p.pricePerMonth <= maxPrice;
+          return matchesCategory && matchesSearch && matchesPrice;
+        });
+      }, [products, selectedCategory, searchQuery, maxPrice]);
+
+      // Handle Support Ticket Creation
+      const handleCreateTicket = (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const rentalId = formData.get('rentalId');
+        const issueType = formData.get('issueType');
+        const description = formData.get('description');
+
+        const rental = rentals.find(r => r.id === rentalId);
+        const newTicket = {
+          id: `TCK-${Math.floor(100 + Math.random() * 900)}`,
+          rentalId,
+          productName: rental ? rental.productName : 'General Query',
+          issueType,
+          description,
+          status: 'Pending',
+          submittedDate: new Date().toISOString().split('T')[0],
+          assignedTechnician: 'Unassigned'
+        };
+
+        setTickets([newTicket, ...tickets]);
+        setNewSupportModalOpen(false);
+        showToast('Support ticket logged successfully! Support team will reach out.');
+      };
+
+      // Admin Add Product Handler
+      const handleAddProduct = (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const newP = {
+          id: `p${products.length + 1}`,
+          name: formData.get('name'),
+          category: formData.get('category'),
+          subcategory: formData.get('subcategory'),
+          pricePerMonth: parseFloat(formData.get('price')),
+          deposit: parseFloat(formData.get('deposit')),
+          stock: parseInt(formData.get('stock')),
+          rating: 5.0,
+          reviewsCount: 1,
+          image: formData.get('image') || 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80',
+          features: formData.get('features').split(',').map(s => s.trim()),
+          condition: formData.get('condition'),
+          deliveryDays: '1-2 Days'
+        };
+
+        setProducts([newP, ...products]);
+        setNewProductModalOpen(false);
+        showToast('New product added to inventory!');
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col font-sans bg-slate-50 text-slate-800">
+          
+          {/* Toast Notification */}
+          {toastMessage && (
+            <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transition-all duration-300 transform translate-y-0">
+              <i className="fa-solid fa-circle-check text-brand-500 text-lg"></i>
+              <span className="text-sm font-medium">{toastMessage}</span>
+            </div>
+          )}
+
+          {/* TOP NAVIGATION BAR */}
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between h-16">
+                
+                {/* Brand Logo */}
+                <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveUserTab('explore')}>
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i className="fa-solid fa-house-laptop text-lg"></i>
+                  </div>
+                  <div>
+                    <span className="text-xl font-bold bg-gradient-to-r from-brand-700 via-brand-600 to-accent-600 bg-clip-text text-transparent">RentEase</span>
+                    <span className="hidden sm:inline-block text-[10px] bg-brand-100 text-brand-700 font-bold px-2 py-0.5 rounded-full ml-2 uppercase tracking-wider">Flexi Living</span>
+                  </div>
+                </div>
+
+                {/* Search & Location Bar (Only for User View) */}
+                {role === 'user' && (
+                  <div className="hidden md:flex items-center space-x-3 flex-1 max-w-md mx-6">
+                    <div className="relative flex-1">
+                      <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 text-sm"></i>
+                      <input 
+                        type="text"
+                        placeholder="Search beds, fridges, tv, desks..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full pl-9 pr-4 py-1.5 text-sm rounded-full bg-slate-100 border border-transparent focus:border-brand-500 focus:bg-white focus:outline-none transition-all"
+                      />
+                    </div>
+                    {/* Location Selector Dropdown */}
+                    <div className="relative flex items-center text-xs bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+                      <i className="fa-solid fa-location-dot text-brand-600 mr-1.5"></i>
+                      <select 
+                        value={selectedLocation} 
+                        onChange={(e) => setSelectedLocation(e.target.value)}
+                        className="bg-transparent font-medium text-slate-700 focus:outline-none cursor-pointer"
+                      >
+                        <option value="Downtown Tech Park">Downtown Tech Park</option>
+                        <option value="University Campus">University District</option>
+                        <option value="Suburban West">Suburban West</option>
+                        <option value="Financial District">Financial District</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {/* Right Side Navigation Actions */}
+                <div className="flex items-center space-x-3">
+                  
+                  {/* User Navigation Tabs */}
+                  {role === 'user' && (
+                    <nav className="hidden lg:flex items-center space-x-1 mr-2">
+                      <button 
+                        onClick={() => setActiveUserTab('explore')}
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${activeUserTab === 'explore' ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:text-slate-900'}`}
+                      >
+                        <i className="fa-solid fa-compass mr-1.5"></i>Explore
+                      </button>
+                      <button 
+                        onClick={() => setActiveUserTab('rentals')}
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${activeUserTab === 'rentals' ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:text-slate-900'}`}
+                      >
+                        <i className="fa-solid fa-box-open mr-1.5"></i>My Rentals ({rentals.length})
+                      </button>
+                      <button 
+                        onClick={() => setActiveUserTab('support')}
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${activeUserTab === 'support' ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:text-slate-900'}`}
+                      >
+                        <i className="fa-solid fa-headset mr-1.5"></i>Support Tickets
+                      </button>
+                    </nav>
+                  )}
+
+                  {/* Cart Button */}
+                  {role === 'user' && (
+                    <button 
+                      onClick={() => setIsCartOpen(true)}
+                      className="relative p-2 text-slate-600 hover:text-brand-600 transition-colors"
+                      title="View Cart"
+                    >
+                      <i className="fa-solid fa-cart-shopping text-xl"></i>
+                      {cart.length > 0 && (
+                        <span className="absolute top-0 right-0 inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold text-white bg-accent-500 rounded-full animate-pulse">
+                          {cart.length}
+                        </span>
+                      )}
+                    </button>
+                  )}
+
+                  {/* Role Switcher Toggle */}
+                  <div className="bg-slate-200 p-1 rounded-full flex items-center border border-slate-300">
+                    <button
+                      onClick={() => setRole('user')}
+                      className={`px-3 py-1 text-xs font-semibold rounded-full transition-all ${role === 'user' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                    >
+                      <i className="fa-solid fa-user mr-1 text-brand-600"></i> User View
+                    </button>
+                    <button
+                      onClick={() => setRole('admin')}
+                      className={`px-3 py-1 text-xs font-semibold rounded-full transition-all ${role === 'admin' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                    >
+                      <i className="fa-solid fa-sliders mr-1 text-accent-500"></i> Vendor Dashboard
+                    </button>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+
+            {/* Mobile Submenu Search */}
+            {role === 'user' && (
+              <div className="md:hidden px-4 pb-3 pt-1 border-t border-slate-100 flex gap-2">
+                <div className="relative flex-1">
+                  <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 text-xs"></i>
+                  <input 
+                    type="text"
+                    placeholder="Search furniture & appliances..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-full bg-slate-100 border border-transparent focus:border-brand-500"
+                  />
+                </div>
+                <div className="flex text-xs border border-slate-200 rounded-lg px-2 items-center bg-white">
+                  <button onClick={() => setActiveUserTab('explore')} className={`px-2 py-1 ${activeUserTab === 'explore' ? 'text-brand-600 font-bold' : ''}`}>Catalog</button>
+                  <button onClick={() => setActiveUserTab('rentals')} className={`px-2 py-1 ${activeUserTab === 'rentals' ? 'text-brand-600 font-bold' : ''}`}>Rentals</button>
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* MAIN BODY AREA */}
+          <main className="flex-1">
+
+            {/* ==================================== */}
+            {/* USER PORTAL VIEW                    */}
+            {/* ==================================== */}
+            {role === 'user' && (
+              <div>
+                
+                {/* USER TAB: EXPLORE CATALOG */}
+                {activeUserTab === 'explore' && (
+                  <div>
+                    {/* Hero Banner */}
+                    <div className="relative bg-gradient-to-r from-slate-900 via-slate-800 to-brand-900 text-white overflow-hidden py-12 px-4 sm:px-6 lg:px-8">
+                      <div className="absolute right-0 top-0 bottom-0 opacity-10 pointer-events-none flex items-center">
+                        <i className="fa-solid fa-couch text-[240px]"></i>
+                      </div>
+                      <div className="max-w-7xl mx-auto relative z-10">
+                        <span className="inline-block bg-brand-500/20 text-brand-300 text-xs font-semibold px-3 py-1 rounded-full mb-3 border border-brand-500/30">
+                          🚀 Ideal for Students & Professionals Moving Cities
+                        </span>
+                        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
+                          Flexibility & Comfort <br className="hidden sm:inline" />Without the Ownership Hassle.
+                        </h1>
+                        <p className="max-w-2xl text-slate-300 text-sm sm:text-base mb-6">
+                          Rent premium furniture and smart appliances on flexible monthly plans. Free delivery, complimentary maintenance, and easy returns.
+                        </p>
+                        
+                        {/* Quick Category Filter Pills */}
+                        <div className="flex flex-wrap gap-2 pt-2">
+                          {[
+                            { name: 'All Items', cat: 'all', icon: 'fa-cubes' },
+                            { name: 'Furniture', cat: 'furniture', icon: 'fa-chair' },
+                            { name: 'Appliances', cat: 'appliances', icon: 'fa-plug' },
+                            { name: 'Beds', cat: 'furniture', sub: 'Bed', icon: 'fa-bed' },
+                            { name: 'Sofas', cat: 'furniture', sub: 'Sofas', icon: 'fa-couch' },
+                            { name: 'Fridges', cat: 'appliances', sub: 'Fridge', icon: 'fa-snowflake' },
+                            { name: 'Smart TVs', cat: 'appliances', sub: 'Smart TV', icon: 'fa-tv' },
+                          ].map((pill, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => {
+                                setSelectedCategory(pill.cat);
+                                if (pill.sub) setSearchQuery(pill.sub);
+                                else setSearchQuery('');
+                              }}
+                              className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center space-x-2 transition-all ${selectedCategory === pill.cat && (!pill.sub || searchQuery === pill.sub) ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/30 font-bold' : 'bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10'}`}
+                            >
+                              <i className={`fa-solid ${pill.icon}`}></i>
+                              <span>{pill.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Filter & Grid Container */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                      
+                      {/* Top Filters Bar */}
+                      <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                        
+                        {/* Category Buttons */}
+                        <div className="flex items-center space-x-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+                          <button
+                            onClick={() => setSelectedCategory('all')}
+                            className={`px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap transition-all ${selectedCategory === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                          >
+                            All Products ({products.length})
+                          </button>
+                          <button
+                            onClick={() => setSelectedCategory('furniture')}
+                            className={`px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap transition-all ${selectedCategory === 'furniture' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                          >
+                            <i className="fa-solid fa-couch mr-1.5 text-amber-500"></i> Furniture
+                          </button>
+                          <button
+                            onClick={() => setSelectedCategory('appliances')}
+                            className={`px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap transition-all ${selectedCategory === 'appliances' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                          >
+                            <i className="fa-solid fa-bolt mr-1.5 text-blue-500"></i> Appliances
+                          </button>
+                        </div>
+
+                        {/* Price Range Slider & Search indicator */}
+                        <div className="flex flex-wrap items-center gap-6 w-full md:w-auto justify-between md:justify-end">
+                          <div className="flex items-center space-x-3 text-xs">
+                            <span className="font-semibold text-slate-600">Max Rent: <span className="text-brand-600 font-bold">${maxPrice}/mo</span></span>
+                            <input 
+                              type="range" 
+                              min="10" 
+                              max="60" 
+                              step="5"
+                              value={maxPrice}
+                              onChange={(e) => setMaxPrice(Number(e.target.value))}
+                              className="w-32 accent-brand-600 cursor-pointer"
+                            />
+                          </div>
+
+                          <span className="text-xs text-slate-400">
+                            Showing <strong className="text-slate-700">{filteredProducts.length}</strong> items
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Product Grid */}
+                      {filteredProducts.length === 0 ? (
+                        <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
+                          <i className="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
+                          <h3 className="text-base font-bold text-slate-700">No items match your filter</h3>
+                          <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">Try resetting price range or clearing keyword search query.</p>
+                          <button 
+                            onClick={() => { setSelectedCategory('all'); setSearchQuery(''); setMaxPrice(60); }}
+                            className="mt-4 px-4 py-2 text-xs font-semibold bg-brand-50 text-brand-700 rounded-lg hover:bg-brand-100"
+                          >
+                            Reset Filters
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                          {filteredProducts.map(product => (
+                            <div 
+                              key={product.id}
+                              className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
+                            >
+                              {/* Product Image */}
+                              <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden cursor-pointer" onClick={() => setViewingProduct(product)}>
+                                <img 
+                                  src={product.image} 
+                                  alt={product.name}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                />
+                                <div className="absolute top-3 left-3">
+                                  <span className="bg-slate-900/80 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                                    {product.subcategory}
+                                  </span>
+                                </div>
+                                <div className="absolute top-3 right-3">
+                                  <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-1 rounded-full flex items-center shadow-sm">
+                                    <i className="fa-solid fa-truck-fast mr-1"></i> {product.deliveryDays}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Card Content */}
+                              <div className="p-5 flex-1 flex flex-col justify-between">
+                                <div>
+                                  <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                                    <span className="flex items-center text-amber-500 font-semibold">
+                                      <i className="fa-solid fa-star mr-1"></i>{product.rating} ({product.reviewsCount})
+                                    </span>
+                                    <span className="text-slate-400 font-medium">{product.condition}</span>
+                                  </div>
+
+                                  <h3 
+                                    onClick={() => setViewingProduct(product)}
+                                    className="font-bold text-slate-800 text-sm line-clamp-2 hover:text-brand-600 transition-colors cursor-pointer mb-2"
+                                  >
+                                    {product.name}
+                                  </h3>
+
+                                  <ul className="text-xs text-slate-500 space-y-1 mb-4">
+                                    {product.features.slice(0, 2).map((feat, idx) => (
+                                      <li key={idx} className="flex items-center">
+                                        <i className="fa-solid fa-check text-brand-600 text-[10px] mr-1.5"></i> {feat}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+
+                                {/* Pricing & Actions */}
+                                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                  <div>
+                                    <div className="text-xs text-slate-400">Rent starts at</div>
+                                    <div className="text-lg font-black text-slate-900">
+                                      ${product.pricePerMonth}<span className="text-xs font-normal text-slate-500">/mo</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex space-x-2">
+                                    <button
+                                      onClick={() => setViewingProduct(product)}
+                                      className="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-all"
+                                      title="View Details"
+                                    >
+                                      Details
+                                    </button>
+                                    <button
+                                      onClick={() => addToCart(product, 6)}
+                                      className="px-3 py-2 text-xs font-bold text-white bg-brand-600 rounded-xl hover:bg-brand-700 shadow-md shadow-brand-500/20 transition-all flex items-center"
+                                    >
+                                      <i className="fa-solid fa-plus mr-1"></i> Rent
+                                    </button>
+                                  </div>
+                                </div>
+
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* USER TAB: MY ACTIVE RENTALS */}
+                {activeUserTab === 'rentals' && (
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 pb-4 border-b border-slate-200 gap-4">
+                      <div>
+                        <h2 className="text-2xl font-bold text-slate-900">My Active Subscriptions</h2>
+                        <p className="text-xs text-slate-500 mt-0.5">Manage your current rented items, upcoming billing dates & service requests.</p>
+                      </div>
+                      <button 
+                        onClick={() => setActiveUserTab('explore')}
+                        className="px-4 py-2 text-xs font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800"
+                      >
+                        <i className="fa-solid fa-plus mr-1.5"></i> Rent More Items
+                      </button>
+                    </div>
+
+                    {rentals.length === 0 ? (
+                      <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
+                        <i className="fa-solid fa-box-open text-5xl text-slate-300 mb-3"></i>
+                        <h3 className="text-base font-bold text-slate-700">No active rentals found</h3>
+                        <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">Browse our furniture and appliance catalog to rent on easy monthly terms.</p>
+                        <button 
+                          onClick={() => setActiveUserTab('explore')}
+                          className="mt-4 px-5 py-2.5 text-xs font-bold bg-brand-600 text-white rounded-xl shadow-md shadow-brand-500/20 hover:bg-brand-700"
+                        >
+                          Explore Products
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {rentals.map(rental => (
+                          <div key={rental.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row gap-5">
+                            <img 
+                              src={rental.image} 
+                              alt={rental.productName} 
+                              className="w-full sm:w-36 h-36 object-cover rounded-xl bg-slate-100"
+                            />
+                            <div className="flex-1 flex flex-col justify-between">
+                              <div>
+                                <div className="flex items-center justify-between mb-1">
+                                  <span className="text-[10px] font-bold text-brand-700 bg-brand-100 px-2.5 py-0.5 rounded-full uppercase">
+                                    ID: {rental.id}
+                                  </span>
+                                  <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${rental.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                                    ● {rental.status}
+                                  </span>
+                                </div>
+                                <h4 className="font-bold text-slate-900 text-base mb-2">{rental.productName}</h4>
+                                
+                                <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 mb-3 bg-slate-50 p-2.5 rounded-xl">
+                                  <div><span className="text-slate-400">Monthly Rent:</span> <strong className="text-slate-900">${rental.monthlyPrice}/mo</strong></div>
+                                  <div><span className="text-slate-400">Tenure Plan:</span> <strong className="text-slate-900">{rental.tenureMonths} Months</strong></div>
+                                  <div><span className="text-slate-400">Next Billing:</span> <strong className="text-slate-900">{rental.nextBillingDate}</strong></div>
+                                  <div><span className="text-slate-400">Location:</span> <strong className="text-slate-900 truncate block">{rental.location}</strong></div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                                <button 
+                                  onClick={() => {
+                                    setSelectedRentalForSupport(rental.id);
+                                    setNewSupportModalOpen(true);
+                                  }}
+                                  className="flex-1 px-3 py-2 text-xs font-semibold text-brand-700 bg-brand-50 rounded-xl hover:bg-brand-100 transition-colors text-center"
+                                >
+                                  <i className="fa-solid fa-headset mr-1"></i> Request Service
+                                </button>
+                                <button 
+                                  onClick={() => showToast(`Pickup scheduled for ${rental.productName}`)}
+                                  className="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors"
+                                >
+                                  Return / Swap
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* USER TAB: MAINTENANCE & SUPPORT TICKETS */}
+                {activeUserTab === 'support' && (
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+                      <div>
+                        <h2 className="text-2xl font-bold text-slate-900">Support & Maintenance Requests</h2>
+                        <p className="text-xs text-slate-500 mt-0.5">Free maintenance, inspections, and relocations are covered under your rental plan.</p>
+                      </div>
+                      <button 
+                        onClick={() => setNewSupportModalOpen(true)}
+                        className="px-4 py-2 text-xs font-bold text-white bg-brand-600 rounded-xl hover:bg-brand-700 shadow-md shadow-brand-500/20"
+                      >
+                        <i className="fa-solid fa-plus mr-1.5"></i> Raise New Ticket
+                      </button>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
+                              <th className="p-4">Ticket ID</th>
+                              <th className="p-4">Item Name</th>
+                              <th className="p-4">Category / Issue</th>
+                              <th className="p-4">Status</th>
+                              <th className="p-4">Submitted Date</th>
+                              <th className="p-4">Assigned Tech</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                            {tickets.length === 0 ? (
+                              <tr>
+                                <td colSpan="6" className="p-8 text-center text-slate-400">No maintenance tickets logged yet.</td>
+                              </tr>
+                            ) : (
+                              tickets.map(ticket => (
+                                <tr key={ticket.id} className="hover:bg-slate-50/80 transition-colors">
+                                  <td className="p-4 font-bold text-brand-700">{ticket.id}</td>
+                                  <td className="p-4 font-semibold text-slate-900">{ticket.productName}</td>
+                                  <td className="p-4">
+                                    <span className="font-medium text-slate-800">{ticket.issueType}</span>
+                                    <p className="text-[11px] text-slate-500 truncate max-w-xs">{ticket.description}</p>
+                                  </td>
+                                  <td className="p-4">
+                                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                                      ticket.status === 'Resolved' ? 'bg-emerald-100 text-emerald-700' :
+                                      ticket.status === 'In Progress' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'
+                                    }`}>
+                                      {ticket.status}
+                                    </span>
+                                  </td>
+                                  <td className="p-4 text-slate-500">{ticket.submittedDate}</td>
+                                  <td className="p-4 font-medium text-slate-800">{ticket.assignedTechnician}</td>
+                                </tr>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            )}
+
+            {/* ==================================== */}
+            {/* VENDOR & ADMIN DASHBOARD VIEW       */}
+            {/* ==================================== */}
+            {role === 'admin' && (
+              <div className="bg-slate-100 min-h-screen py-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  
+                  {/* Dashboard Title & Top Nav */}
+                  <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-slate-200 gap-4">
+                    <div>
+                      <div className="flex items-center space-x-2">
+                        <span className="bg-accent-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase tracking-widest">Admin Control</span>
+                        <h1 className="text-2xl font-bold text-slate-900">Platform Operations Dashboard</h1>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">Manage product inventory, track active user rentals, resolve maintenance tickets & service zones.</p>
+                    </div>
+
+                    {/* Admin Sub-tabs Navigation */}
+                    <div className="bg-white p-1 rounded-xl border border-slate-200 flex flex-wrap gap-1">
+                      {[
+                        { id: 'overview', label: 'Analytics', icon: 'fa-chart-pie' },
+                        { id: 'inventory', label: 'Inventory Management', icon: 'fa-boxes-stacked' },
+                        { id: 'orders', label: 'Rentals & Orders', icon: 'fa-file-invoice' },
+                        { id: 'supportDesk', label: 'Service Desk', icon: 'fa-screwdriver-wrench' },
+                        { id: 'areas', label: 'Service Zones', icon: 'fa-map-location-dot' },
+                      ].map(tab => (
+                        <button
+                          key={tab.id}
+                          onClick={() => setActiveAdminTab(tab.id)}
+                          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1.5 ${activeAdminTab === tab.id ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                        >
+                          <i className={`fa-solid ${tab.icon}`}></i>
+                          <span>{tab.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* ADMIN TAB: ANALYTICS OVERVIEW */}
+                  {activeAdminTab === 'overview' && (
+                    <div className="space-y-6">
+                      {/* Metric KPI Cards */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                          <div className="flex items-center justify-between text-slate-400 mb-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Recurring (MRR)</span>
+                            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                              <i className="fa-solid fa-dollar-sign"></i>
+                            </div>
+                          </div>
+                          <div className="text-2xl font-black text-slate-900">$14,850</div>
+                          <div className="text-[11px] text-emerald-600 font-medium mt-1">
+                            <i className="fa-solid fa-arrow-trend-up mr-1"></i>+12.4% from last month
+                          </div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                          <div className="flex items-center justify-between text-slate-400 mb-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Subscriptions</span>
+                            <div className="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center">
+                              <i className="fa-solid fa-box-open"></i>
+                            </div>
+                          </div>
+                          <div className="text-2xl font-black text-slate-900">{rentals.length + 142}</div>
+                          <div className="text-[11px] text-brand-600 font-medium mt-1">
+                            <i className="fa-solid fa-user-check mr-1"></i>94% Renewal rate
+                          </div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                          <div className="flex items-center justify-between text-slate-400 mb-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Inventory Utilization</span>
+                            <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
+                              <i className="fa-solid fa-warehouse"></i>
+                            </div>
+                          </div>
+                          <div className="text-2xl font-black text-slate-900">86.2%</div>
+                          <div className="text-[11px] text-purple-600 font-medium mt-1">
+                            High demand in appliances
+                          </div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                          <div className="flex items-center justify-between text-slate-400 mb-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Open Tickets</span>
+                            <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                              <i className="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                          </div>
+                          <div className="text-2xl font-black text-slate-900">{tickets.filter(t => t.status !== 'Resolved').length}</div>
+                          <div className="text-[11px] text-amber-600 font-medium mt-1">
+                            Avg resolution time: 18 hrs
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Performance Visual Breakdown */}
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                          <h3 className="font-bold text-slate-800 text-sm mb-4">Category Distribution</h3>
+                          <div className="space-y-4">
+                            <div>
+                              <div className="flex justify-between text-xs font-semibold mb-1">
+                                <span>Bedroom Furniture</span>
+                                <span>38%</span>
+                              </div>
+                              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div className="bg-brand-600 h-full w-[38%]"></div>
+                              </div>
+                            </div>
+                            <div>
+                              <div className="flex justify-between text-xs font-semibold mb-1">
+                                <span>Kitchen & Home Appliances</span>
+                                <span>32%</span>
+                              </div>
+                              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div className="bg-accent-500 h-full w-[32%]"></div>
+                              </div>
+                            </div>
+                            <div>
+                              <div className="flex justify-between text-xs font-semibold mb-1">
+                                <span>Living Room Sofas & Entertainment</span>
+                                <span>18%</span>
+                              </div>
+                              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div className="bg-amber-500 h-full w-[18%]"></div>
+                              </div>
+                            </div>
+                            <div>
+                              <div className="flex justify-between text-xs font-semibold mb-1">
+                                <span>Work From Home & Desks</span>
+                                <span>12%</span>
+                              </div>
+                              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div className="bg-emerald-500 h-full w-[12%]"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Recent Activity Log */}
+                        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                          <h3 className="font-bold text-slate-800 text-sm mb-4">Recent System Logs</h3>
+                          <div className="space-y-4">
+                            <div className="flex space-x-3 text-xs">
+                              <i className="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                              <div>
+                                <p className="font-semibold text-slate-800">New Order RENT-9102 confirmed</p>
+                                <span className="text-slate-400">10 minutes ago</span>
+                              </div>
+                            </div>
+                            <div className="flex space-x-3 text-xs">
+                              <i className="fa-solid fa-wrench text-amber-500 mt-0.5"></i>
+                              <div>
+                                <p className="font-semibold text-slate-800">Technician assigned to TCK-102</p>
+                                <span className="text-slate-400">1 hour ago</span>
+                              </div>
+                            </div>
+                            <div className="flex space-x-3 text-xs">
+                              <i className="fa-solid fa-box text-blue-500 mt-0.5"></i>
+                              <div>
+                                <p className="font-semibold text-slate-800">New stock added: Double Door Refrigerator</p>
+                                <span className="text-slate-400">3 hours ago</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ADMIN TAB: INVENTORY MANAGEMENT */}
+                  {activeAdminTab === 'inventory' && (
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div>
+                          <h3 className="font-bold text-slate-900 text-sm">Product Inventory Catalog</h3>
+                          <p className="text-xs text-slate-500">Manage monthly rates, deposit requirements, stock levels and item status.</p>
+                        </div>
+                        <button 
+                          onClick={() => setNewProductModalOpen(true)}
+                          className="px-4 py-2 text-xs font-bold text-white bg-brand-600 rounded-xl hover:bg-brand-700 shadow-sm"
+                        >
+                          <i className="fa-solid fa-plus mr-1.5"></i> Add New Product
+                        </button>
+                      </div>
+
+                      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left border-collapse">
+                            <thead>
+                              <tr className="bg-slate-50 text-slate-500 text-xs font-semibold uppercase border-b border-slate-200">
+                                <th className="p-4">Product</th>
+                                <th className="p-4">Category</th>
+                                <th className="p-4">Rent/mo</th>
+                                <th className="p-4">Deposit</th>
+                                <th className="p-4">Stock</th>
+                                <th className="p-4">Condition</th>
+                                <th className="p-4 text-right">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                              {products.map(product => (
+                                <tr key={product.id} className="hover:bg-slate-50 transition-colors">
+                                  <td className="p-4 flex items-center space-x-3">
+                                    <img src={product.image} alt="" className="w-10 h-10 rounded-lg object-cover bg-slate-100" />
+                                    <span className="font-bold text-slate-900 max-w-xs truncate">{product.name}</span>
+                                  </td>
+                                  <td className="p-4 capitalize">
+                                    <span className="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md font-medium text-[11px]">
+                                      {product.category} / {product.subcategory}
+                                    </span>
+                                  </td>
+                                  <td className="p-4 font-bold text-slate-900">${product.pricePerMonth}</td>
+                                  <td className="p-4 text-slate-600">${product.deposit}</td>
+                                  <td className="p-4">
+                                    <span className={`font-bold ${product.stock > 3 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                                      {product.stock} units
+                                    </span>
+                                  </td>
+                                  <td className="p-4 text-slate-500">{product.condition}</td>
+                                  <td className="p-4 text-right space-x-2">
+                                    <button 
+                                      onClick={() => showToast(`Edit modal opened for ${product.name}`)}
+                                      className="p-1.5 text-slate-500 hover:text-brand-600 rounded-md hover:bg-slate-100"
+                                      title="Edit"
+                                    >
+                                      <i className="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button 
+                                      onClick={() => {
+                                        setProducts(products.filter(p => p.id !== product.id));
+                                        showToast('Product removed from catalog');
+                                      }}
+                                      className="p-1.5 text-slate-500 hover:text-rose-600 rounded-md hover:bg-slate-100"
+                                      title="Delete"
+                                    >
+                                      <i className="fa-solid fa-trash"></i>
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ADMIN TAB: SERVICE DESK / TICKETS */}
+                  {activeAdminTab === 'supportDesk' && (
+                    <div className="space-y-6">
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 className="font-bold text-slate-900 text-sm">Maintenance & Technician Dispatch</h3>
+                        <p className="text-xs text-slate-500">Update ticket status, assign technicians, and log resolution notes.</p>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {tickets.map(ticket => (
+                          <div key={ticket.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="font-bold text-brand-700 text-xs">{ticket.id}</span>
+                                <select
+                                  value={ticket.status}
+                                  onChange={(e) => {
+                                    const newStatus = e.target.value;
+                                    setTickets(tickets.map(t => t.id === ticket.id ? { ...t, status: newStatus } : t));
+                                    showToast(`Ticket ${ticket.id} status updated to ${newStatus}`);
+                                  }}
+                                  className="text-xs font-bold px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 cursor-pointer"
+                                >
+                                  <option value="Pending">Pending</option>
+                                  <option value="In Progress">In Progress</option>
+                                  <option value="Resolved">Resolved</option>
+                                </select>
+                              </div>
+                              <h4 className="font-bold text-slate-900 text-sm mb-1">{ticket.productName}</h4>
+                              <p className="text-xs text-slate-600 mb-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <strong className="text-slate-800">{ticket.issueType}:</strong> "{ticket.description}"
+                              </p>
+                            </div>
+
+                            <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100">
+                              <span className="text-slate-400">Assigned Tech: <strong className="text-slate-700">{ticket.assignedTechnician}</strong></span>
+                              <button 
+                                onClick={() => showToast(`Dispatched technician for ${ticket.id}`)}
+                                className="px-3 py-1.5 font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800"
+                              >
+                                Re-assign
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ADMIN TAB: SERVICE ZONES */}
+                  {activeAdminTab === 'areas' && (
+                    <div className="space-y-6">
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex justify-between items-center">
+                        <div>
+                          <h3 className="font-bold text-slate-900 text-sm">Operational Delivery Zones</h3>
+                          <p className="text-xs text-slate-500">Configure delivery hubs, pin codes, and service availability.</p>
+                        </div>
+                        <button onClick={() => showToast('Zone configuration saved')} className="px-3 py-1.5 text-xs font-bold bg-brand-600 text-white rounded-lg">
+                          + Add New Zip Code
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {SERVICE_AREAS.map((area, idx) => (
+                          <div key={idx} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs font-mono font-bold text-slate-500">PIN: {area.pincode}</span>
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${area.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                                {area.status}
+                              </span>
+                            </div>
+                            <h4 className="font-bold text-slate-900 text-sm mb-1">{area.name}</h4>
+                            <p className="text-xs text-slate-500">Avg Delivery: <strong>{area.avgDeliveryHours} hrs</strong></p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+              </div>
+            )}
+
+          </main>
+
+          {/* ==================================== */}
+          {/* MODALS & OVERLAYS                   */}
+          {/* ==================================== */}
+
+          {/* PRODUCT DETAIL MODAL */}
+          {viewingProduct && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                <div className="relative aspect-video bg-slate-100">
+                  <img src={viewingProduct.image} alt={viewingProduct.name} className="w-full h-full object-cover" />
+                  <button 
+                    onClick={() => setViewingProduct(null)}
+                    className="absolute top-4 right-4 w-9 h-9 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center text-slate-700 hover:bg-white transition-all shadow-md"
+                  >
+                    <i className="fa-solid fa-xmark text-lg"></i>
+                  </button>
+                </div>
+                <div className="p-6 overflow-y-auto flex-1">
+                  <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+                    <span className="font-semibold text-amber-500"><i className="fa-solid fa-star mr-1"></i>{viewingProduct.rating} ({viewingProduct.reviewsCount} verified reviews)</span>
+                    <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-bold uppercase">{viewingProduct.condition}</span>
+                  </div>
+
+                  <h2 className="text-xl font-extrabold text-slate-900 mb-3">{viewingProduct.name}</h2>
+                  
+                  <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl mb-6 border border-slate-100">
+                    <div>
+                      <span className="text-xs text-slate-400 block">Monthly Rental</span>
+                      <span className="text-2xl font-black text-slate-900">${viewingProduct.pricePerMonth}<span className="text-xs font-normal text-slate-500">/mo</span></span>
+                    </div>
+                    <div>
+                      <span className="text-xs text-slate-400 block">Refundable Security Deposit</span>
+                      <span className="text-2xl font-black text-slate-900">${viewingProduct.deposit}</span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">Features & Benefits</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6">
+                    {viewingProduct.features.map((feat, i) => (
+                      <div key={i} className="flex items-center text-xs text-slate-700">
+                        <i className="fa-solid fa-circle-check text-brand-600 mr-2"></i> {feat}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="bg-brand-50 border border-brand-100 p-4 rounded-2xl flex items-center justify-between text-xs text-brand-900 mb-6">
+                    <div className="flex items-center space-x-3">
+                      <i className="fa-solid fa-truck-ramp-box text-xl text-brand-600"></i>
+                      <div>
+                        <strong className="block font-bold">Free Delivery & Complimentary Setup</strong>
+                        <span>Est. Delivery: {viewingProduct.deliveryDays} to {selectedLocation}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button 
+                      onClick={() => {
+                        addToCart(viewingProduct, 6);
+                        setViewingProduct(null);
+                      }}
+                      className="flex-1 py-3 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 shadow-lg shadow-brand-500/20 text-xs sm:text-sm"
+                    >
+                      Add to Rental Cart
+                    </button>
+                    <button 
+                      onClick={() => setViewingProduct(null)}
+                      className="px-5 py-3 border border-slate-200 font-bold rounded-xl hover:bg-slate-50 text-xs sm:text-sm"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CART DRAWER / MODAL */}
+          {isCartOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex justify-end">
+              <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
+                <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                  <div className="flex items-center space-x-2">
+                    <i className="fa-solid fa-cart-shopping text-brand-600"></i>
+                    <h3 className="font-bold text-slate-900 text-base">Your Rental Cart ({cart.length})</h3>
+                  </div>
+                  <button onClick={() => setIsCartOpen(false)} className="text-slate-400 hover:text-slate-600 p-1">
+                    <i className="fa-solid fa-xmark text-lg"></i>
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  {cart.length === 0 ? (
+                    <div className="text-center py-12">
+                      <i className="fa-solid fa-cart-flatbed text-4xl text-slate-300 mb-2"></i>
+                      <p className="text-sm font-semibold text-slate-600">Your rental cart is empty</p>
+                      <p className="text-xs text-slate-400 mt-1">Select furniture or appliances to start renting.</p>
+                    </div>
+                  ) : (
+                    cart.map(item => (
+                      <div key={item.product.id} className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col gap-3">
+                        <div className="flex space-x-3">
+                          <img src={item.product.image} alt="" className="w-16 h-16 object-cover rounded-xl bg-white" />
+                          <div className="flex-1">
+                            <h4 className="font-bold text-slate-900 text-xs line-clamp-1">{item.product.name}</h4>
+                            <div className="text-xs text-slate-500 mt-1">
+                              Base: <strong className="text-slate-800">${item.product.pricePerMonth}/mo</strong>
+                            </div>
+                            <div className="text-[11px] text-slate-400">
+                              Deposit: ${item.product.deposit} (refundable)
+                            </div>
+                          </div>
+                          <button onClick={() => removeFromCart(item.product.id)} className="text-slate-400 hover:text-rose-500 text-xs">
+                            <i className="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+
+                        {/* Tenure Selector per Item */}
+                        <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200/60">
+                          <span className="font-semibold text-slate-600">Tenure Duration:</span>
+                          <select 
+                            value={item.tenure}
+                            onChange={(e) => updateCartTenure(item.product.id, e.target.value)}
+                            className="bg-white border border-slate-300 rounded-lg px-2 py-1 font-semibold text-brand-700 cursor-pointer"
+                          >
+                            <option value="3">3 Months (Standard)</option>
+                            <option value="6">6 Months (10% OFF)</option>
+                            <option value="12">12 Months (20% OFF)</option>
+                          </select>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {cart.length > 0 && (
+                  <div className="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+                    <div className="space-y-1.5 text-xs text-slate-600">
+                      <div className="flex justify-between">
+                        <span>Est. Monthly Rental</span>
+                        <strong className="text-slate-900">${Math.round(calculateMonthlyTotal())}/mo</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Total Security Deposit</span>
+                        <strong className="text-slate-900">${calculateTotalDeposit()}</strong>
+                      </div>
+                      <div className="flex justify-between text-emerald-600">
+                        <span>Delivery & Installation</span>
+                        <strong className="uppercase">Free</strong>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-sm">
+                      <span className="font-bold text-slate-900">Due Today (Deposit + 1st Mo)</span>
+                      <span className="font-black text-lg text-brand-700">${Math.round(calculateMonthlyTotal()) + calculateTotalDeposit()}</span>
+                    </div>
+
+                    <button 
+                      onClick={() => {
+                        setIsCartOpen(false);
+                        setIsCheckoutOpen(true);
+                      }}
+                      className="w-full py-3 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 shadow-lg shadow-brand-500/20 text-xs sm:text-sm transition-all"
+                    >
+                      Proceed to Checkout & Schedule
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* CHECKOUT MODAL */}
+          {isCheckoutOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+                  <h3 className="font-bold text-slate-900 text-lg">Complete Your Rental Reservation</h3>
+                  <button onClick={() => setIsCheckoutOpen(false)} className="text-slate-400 hover:text-slate-600">
+                    <i className="fa-solid fa-xmark text-lg"></i>
+                  </button>
+                </div>
+
+                <form onSubmit={handleCheckoutSubmit} className="space-y-4 text-xs">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Select Preferred Delivery Date</label>
+                    <input 
+                      type="date" 
+                      name="deliveryDate"
+                      defaultValue={new Date(Date.now() + 86400000).toISOString().split('T')[0]}
+                      required
+                      className="w-full p-2.5 rounded-xl border border-slate-300 font-medium"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Delivery Address & Apartment Unit</label>
+                    <textarea 
+                      name="address"
+                      defaultValue={`Building 4B, ${selectedLocation}, Metro City`}
+                      required
+                      rows="3"
+                      className="w-full p-2.5 rounded-xl border border-slate-300 font-medium"
+                    ></textarea>
+                  </div>
+
+                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                    <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider">Payment Summary</h4>
+                    <div className="flex justify-between text-slate-600">
+                      <span>1st Month Rent total</span>
+                      <strong>${Math.round(calculateMonthlyTotal())}</strong>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Refundable Security Deposit</span>
+                      <strong>${calculateTotalDeposit()}</strong>
+                    </div>
+                    <div className="flex justify-between text-slate-900 font-bold border-t border-slate-200 pt-2 text-sm">
+                      <span>Total Payable Now</span>
+                      <span className="text-brand-600">${Math.round(calculateMonthlyTotal()) + calculateTotalDeposit()}</span>
+                    </div>
+                  </div>
+
+                  <button 
+                    type="submit"
+                    className="w-full py-3 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 shadow-lg shadow-brand-500/20 text-sm mt-2"
+                  >
+                    Confirm Order & Pay
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* NEW MAINTENANCE TICKET MODAL */}
+          {newSupportModalOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+                  <h3 className="font-bold text-slate-900 text-base">Submit Service / Repair Request</h3>
+                  <button onClick={() => setNewSupportModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                    <i className="fa-solid fa-xmark text-lg"></i>
+                  </button>
+                </div>
+
+                <form onSubmit={handleCreateTicket} className="space-y-4 text-xs">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Select Rented Item</label>
+                    <select 
+                      name="rentalId"
+                      value={selectedRentalForSupport}
+                      onChange={(e) => setSelectedRentalForSupport(e.target.value)}
+                      required
+                      className="w-full p-2.5 rounded-xl border border-slate-300 font-medium"
+                    >
+                      <option value="">-- Choose Item --</option>
+                      {rentals.map(r => (
+                        <option key={r.id} value={r.id}>{r.productName} ({r.id})</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Service Type</label>
+                    <select name="issueType" required className="w-full p-2.5 rounded-xl border border-slate-300 font-medium">
+                      <option value="Repair / Malfunction">Repair / Technical Malfunction</option>
+                      <option value="Inspection / Relocation">Inspection & Relocation Assistance</option>
+                      <option value="Product Replacement">Product Replacement Request</option>
+                      <option value="Cleaning / Maintenance">Deep Cleaning & Maintenance</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Describe Issue or Request</label>
+                    <textarea 
+                      name="description" 
+                      required 
+                      rows="3" 
+                      placeholder="E.g., Fridge temp light blinking, or desk height lock loose..."
+                      className="w-full p-2.5 rounded-xl border border-slate-300 font-medium"
+                    ></textarea>
+                  </div>
+
+                  <button 
+                    type="submit" 
+                    className="w-full py-3 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 shadow-md shadow-brand-500/20"
+                  >
+                    Submit Service Ticket
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* ADMIN: NEW PRODUCT MODAL */}
+          {newProductModalOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+                  <h3 className="font-bold text-slate-900 text-base">Add New Item to Inventory</h3>
+                  <button onClick={() => setNewProductModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                    <i className="fa-solid fa-xmark text-lg"></i>
+                  </button>
+                </div>
+
+                <form onSubmit={handleAddProduct} className="space-y-3 text-xs">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Product Title</label>
+                    <input type="text" name="name" required placeholder="E.g. Compact Washing Machine 6.5kg" className="w-full p-2.5 rounded-xl border border-slate-300" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Category</label>
+                      <select name="category" required className="w-full p-2.5 rounded-xl border border-slate-300">
+                        <option value="furniture">Furniture</option>
+                        <option value="appliances">Appliances</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Subcategory</label>
+                      <input type="text" name="subcategory" required placeholder="E.g. Bed, Washer, Sofa" className="w-full p-2.5 rounded-xl border border-slate-300" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Monthly Rent ($)</label>
+                      <input type="number" name="price" required min="5" placeholder="25" className="w-full p-2.5 rounded-xl border border-slate-300" />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Deposit ($)</label>
+                      <input type="number" name="deposit" required min="10" placeholder="60" className="w-full p-2.5 rounded-xl border border-slate-300" />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Initial Stock</label>
+                      <input type="number" name="stock" required min="1" placeholder="5" className="w-full p-2.5 rounded-xl border border-slate-300" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Condition Grade</label>
+                    <select name="condition" className="w-full p-2.5 rounded-xl border border-slate-300">
+                      <option value="Brand New">Brand New</option>
+                      <option value="Mint / Like New">Mint / Like New</option>
+                      <option value="Refurbished Grade A+">Refurbished Grade A+</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Image URL</label>
+                    <input type="url" name="image" placeholder="https://images.unsplash.com/..." className="w-full p-2.5 rounded-xl border border-slate-300" />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Key Features (comma-separated)</label>
+                    <input type="text" name="features" required placeholder="Energy saving, Free installation, Compact" className="w-full p-2.5 rounded-xl border border-slate-300" />
+                  </div>
+
+                  <button type="submit" className="w-full py-3 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 shadow-md shadow-brand-500/20 text-sm mt-2">
+                    Save to Catalog
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* FOOTER */}
+          <footer className="bg-slate-900 text-slate-400 py-10 border-t border-slate-800 text-xs">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+              <div className="flex items-center space-x-2">
+                <div className="w-6 h-6 rounded-md bg-brand-500 flex items-center justify-center text-white text-xs">
+                  <i className="fa-solid fa-house-laptop"></i>
+                </div>
+                <span className="font-bold text-white text-sm">RentEase</span>
+                <span className="text-slate-500">© 2026 RentEase Inc. All rights reserved.</span>
+              </div>
+              <div className="flex space-x-6">
+                <a href="#" className="hover:text-white transition-colors">Terms of Rental</a>
+                <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+                <a href="#" className="hover:text-white transition-colors">Maintenance Policy</a>
+                <a href="#" className="hover:text-white transition-colors">Help Desk</a>
+              </div>
+            </div>
+          </footer>
+
+        </div>
+      );
+    }
+
+    // Render App
+    const rootElement = document.getElementById('root');
+    const root = ReactDOM.createRoot(rootElement);
+    root.render(<App />);
+  </script>
+</body>
+</html>
